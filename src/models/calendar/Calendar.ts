@@ -874,14 +874,14 @@ export class Calendar {
     for (let i = 0; i < 27; i++) {
       const sunday = trinitySunday.add(i * 7, "day");
       if (sunday.isSameOrAfter(christTheKing, "day")) break;
+      // Round whole Sunday intervals to tolerate daylight-saving offset differences.
+      const weeksBeforeAdvent = Math.round(christTheKing.diff(sunday, "week", true)) + 1;
       const title =
         i === 0
           ? "[Trinity Sunday](/church/liturgical-year/seasons/trinitytide/trinity-sunday)"
-          : i === 25
-            ? "Third Sunday Before Advent"
-            : i === 26
-              ? "Second Sunday Before Advent"
-              : `${numberToWords(i)} Sunday After Trinity`;
+          : i >= 25
+            ? `${numberToWords(weeksBeforeAdvent)} Sunday Before Advent`
+            : `${numberToWords(i)} Sunday After Trinity`;
       const rank = i === 0 ? 2 : 7;
       const isFeast = i === 0;
       const isPrincipalFeast = i === 0;

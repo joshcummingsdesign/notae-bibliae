@@ -581,6 +581,21 @@ describe("Calendar", () => {
         });
       });
 
+      test.each([
+        ["2026-11-30", "2027-11-14", "Second Sunday Before Advent"],
+        ["2026-11-30", "2027-11-21", "Sunday Next Before Advent"],
+        ["2035-01-01", "2035-11-11", "Third Sunday Before Advent"],
+        ["2035-01-01", "2035-11-18", "Second Sunday Before Advent"],
+        ["2035-01-01", "2035-11-25", "Sunday Next Before Advent"],
+      ])("calendar anchored at %s labels %s as %s", (today, date, title) => {
+        const calendar = createCalendar(today);
+        expect(calendar.getTrinitytideDays().find((item) => item.date === date))
+          .toMatchObject({ title, isSunday: true });
+        expect(calendar.getFormattedSeasonItems().Trinitytide).toContainEqual(
+          expect.stringContaining(`${dayjs(date).format("MMMM D")} — ${title}`),
+        );
+      });
+
       test("has between 22 and 28 Sundays depending on Easter", () => {
         for (let year = 2000; year <= 2050; year++) {
           const calendar = createCalendar(`${year}-06-01`);
