@@ -1548,6 +1548,10 @@ export const menuItems: MenuNode[] = [
                 link: "/church/music/hymns/o-come-o-come-emmanuel",
               },
               {
+                title: "O God, Our Help in Ages Past",
+                link: "/church/music/hymns/o-god-our-help-in-ages-past",
+              },
+              {
                 title: "O Holy Night",
                 link: "/church/music/hymns/o-holy-night",
               },

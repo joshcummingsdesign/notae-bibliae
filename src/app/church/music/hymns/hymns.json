@@ -875,6 +875,20 @@
         "link": "/people/hymnwriters/frances-ridley-havergal"
       },
       { "id": "year", "content": "1874" }
+    ],
+    [
+      {
+        "id": "title",
+        "content": "O God, Our Help in Ages Past",
+        "link": "/church/music/hymns/o-god-our-help-in-ages-past"
+      },
+      { "id": "occasion", "content": "Ordinary Time" },
+      {
+        "id": "author",
+        "content": "Isaac Watts",
+        "link": "/people/hymnwriters/isaac-watts"
+      },
+      { "id": "year", "content": "1709" }
     ]
   ]
 }
