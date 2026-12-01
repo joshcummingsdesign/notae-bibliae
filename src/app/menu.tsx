@@ -1588,6 +1588,10 @@ export const menuItems: MenuNode[] = [
                 link: "/church/music/hymns/silent-night",
               },
               {
+                title: "Sing We Now of Chrsitmas",
+                link: "/church/music/hymns/sing-we-now-of-christmas",
+              },
+              {
                 title: "Softly and Tenderly",
                 link: "/church/music/hymns/softly-and-tenderly",
               },

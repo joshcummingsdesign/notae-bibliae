@@ -889,6 +889,19 @@
         "link": "/people/hymnwriters/isaac-watts"
       },
       { "id": "year", "content": "1709" }
+    ],
+    [
+      {
+        "id": "title",
+        "content": "Sing We Now of Christmas",
+        "link": "/church/music/hymns/sing-we-now-of-christmas"
+      },
+      { "id": "occasion", "content": "Christmastide" },
+      {
+        "id": "author",
+        "content": "Unknown"
+      },
+      { "id": "year", "content": "15th century" }
     ]
   ]
 }
