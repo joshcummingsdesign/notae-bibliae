@@ -1428,6 +1428,10 @@ export const menuItems: MenuNode[] = [
                 link: "/church/music/hymns/come-thou-redeemer-of-the-earth",
               },
               {
+                title: "Come, Ye Thankful People, Come",
+                link: "/church/music/hymns/come-ye-thankful-people-come",
+              },
+              {
                 title: "Crown Him with Many Crowns",
                 link: "/church/music/hymns/crown-him-with-many-crowns",
               },
@@ -2502,6 +2506,10 @@ export const menuItems: MenuNode[] = [
           {
             title: "George Kitchin",
             link: "/people/hymnwriters/george-kitchin",
+          },
+          {
+            title: "Henry Alford",
+            link: "/people/hymnwriters/henry-alford",
           },
           {
             title: "Henry Francis Lyte",

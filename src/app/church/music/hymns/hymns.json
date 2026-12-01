@@ -902,6 +902,20 @@
         "content": "Unknown"
       },
       { "id": "year", "content": "15th century" }
+    ],
+    [
+      {
+        "id": "title",
+        "content": "Come, Ye Thankful People, Come",
+        "link": "/church/music/hymns/come-ye-thankful-people-come"
+      },
+      { "id": "occasion", "content": "Trinitytide" },
+      {
+        "id": "author",
+        "content": "Henry Alford",
+        "link": "/people/hymnwriters/henry-alford"
+      },
+      { "id": "year", "content": "1844" }
     ]
   ]
 }
