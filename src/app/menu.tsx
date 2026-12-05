@@ -1737,10 +1737,20 @@ export const menuItems: MenuNode[] = [
               {
                 title: "The Rule of Saint Benedict",
                 link: "/church/traditions/benedictine/the-rule-of-saint-benedict",
+                inPageNav: true,
               },
               {
                 title: "Liturgy of the Hours",
                 link: "/church/traditions/benedictine/liturgy-of-the-hours",
+                inPageNav: true,
+              },
+              {
+                title: "Fasting and Meals",
+                link: "/church/traditions/benedictine/fasting-and-meals",
+              },
+              {
+                title: "Daily Schedule",
+                link: "/church/traditions/benedictine/daily-schedule",
                 inPageNav: true,
               },
             ],
