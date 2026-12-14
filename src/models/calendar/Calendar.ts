@@ -875,7 +875,8 @@ export class Calendar {
       const sunday = trinitySunday.add(i * 7, "day");
       if (sunday.isSameOrAfter(christTheKing, "day")) break;
       // Round whole Sunday intervals to tolerate daylight-saving offset differences.
-      const weeksBeforeAdvent = Math.round(christTheKing.diff(sunday, "week", true)) + 1;
+      const weeksBeforeAdvent =
+        Math.round(christTheKing.diff(sunday, "week", true)) + 1;
       const title =
         i === 0
           ? "[Trinity Sunday](/church/liturgical-year/seasons/trinitytide/trinity-sunday)"
