@@ -2178,6 +2178,10 @@ export const menuItems: MenuNode[] = [
             priority: 0.6,
             children: [
               {
+                title: "Agatha of Sicily",
+                link: "/people/saints/early/agatha-of-sicily",
+              },
+              {
                 title: "Agnes of Rome",
                 link: "/people/saints/early/agnes-of-rome",
               },
