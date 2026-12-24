@@ -193,7 +193,11 @@
   },
   {
     "title": "Ash Wednesday",
-    "text": "Almighty and everlasting God, who hatest nothing that thou hast made, and dost forgive the sins of all those · who are penitent; Create and make in us new and contrite · hearts, that we, worthily lamenting our sins and acknowledging our wretchedness, may obtain of thee, the God of all mercy, perfect remission and forgive·ness; through · Jesus Christ our Lord. Amen."
+    "text": "Almighty and everlasting God, who hatest nothing that thou hast made, and dost forgive the sins of all those · who are penitent; Create and make in us new and contrite · hearts, that we, worthily lamenting our sins and acknowledging our wretchedness, may obtain of thee, the God of all mercy, perfect remission and forgive·ness; through · Jesus Christ our Lord. Amen.",
+    "repeat": {
+      "until": "Palm Sunday",
+      "position": "after"
+    }
   },
   {
     "title": "Thursday After Ash Wednesday",
@@ -425,7 +429,10 @@
   {
     "title": "Ascension Day",
     "text": "Grant, we beseech thee, Al·mighty God, that like as we do believe thy only-begotten Son our Lord Jesus Christ to have ascended into the heavens; so we may also in heart and mind thither ascend, and with him continually · dwell, who liveth and reigneth with thee and the Holy Ghost, one God, world · without end. Amen.",
-    "notes": "The Prayer Book directs that this collect be said daily throughout the Octave; however, in this customary it is retained only until the Sunday After Ascension Day, according to ancient precedent."
+    "repeat": {
+      "inclusiveDays": 8,
+      "position": "after"
+    }
   },
   {
     "title": "Sunday After Ascension Day",
@@ -448,7 +455,10 @@
   {
     "title": "Pentecost (Whitsunday)",
     "text": "O God, who as at this time didst teach the hearts of thy faithful people, by the sending to them the light of thy · Holy Spirit; Grant us by the same Spirit to have a right judgement in all things, and evermore to rejoice in his holy com·fort; through the merits of Christ Jesus our Saviour, who liveth and reigneth with thee, in the unity of the same Spirit, one God, world · without end. Amen.",
-    "notes": "The Prayer Book repeats this collect daily throughout Whitsun Week; however, this customary does not repeat the collect according to ancient precedent."
+    "repeat": {
+      "until": "Trinity Eve",
+      "position": "after"
+    }
   },
   {
     "title": "Monday in Whitsun Week",
@@ -734,7 +744,10 @@
   {
     "title": "All Saints' Day",
     "text": "O Almighty God, who hast knit together thine elect in one communion and fellowship, in the mystical body of thy Son · Christ our Lord; Grant us grace so to follow thy bless-ed Saints in all virtuous and godly liv·ing; that we may come to those unspeakable joys which thou hast prepar-ed for those who unfeignedly love · thee; through the same thy Son · Jesus Christ our Lord. Amen.",
-    "notes": "The Prayer Book directs that this collect be said daily throughout the Octave; however, in this customary it is retained only on the feast day, according to ancient precedent."
+    "repeat": {
+      "inclusiveDays": 8,
+      "position": "after"
+    }
   },
   {
     "title": "All Souls' Day",

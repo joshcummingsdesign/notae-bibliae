@@ -7,9 +7,11 @@ export interface CollectItem {
   source?: string;
   notes?: string;
   repeat?: {
-    until: string;
     position: "before" | "after";
-  };
+  } & (
+    | { until: string; inclusiveDays?: never }
+    | { inclusiveDays: number; until?: never }
+  );
 }
 
 export interface CollectCalendarItem extends CalendarItem {
@@ -17,6 +19,7 @@ export interface CollectCalendarItem extends CalendarItem {
   children?: string[];
   source?: string;
   notes?: string;
+  eveningRepeatPosition?: "before" | "after";
 }
 
 export interface CollectDateMap {

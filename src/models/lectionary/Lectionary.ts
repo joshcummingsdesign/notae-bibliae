@@ -70,7 +70,7 @@ export class Lectionary {
       const secondaryObservance = events[1] ? formatTitle(events[1].title) : undefined;
 
       // Get collects for this day (convert to CollectItem format)
-      // Morning: exclude vigils; Evening: only vigils if any exist, otherwise all
+      // Morning excludes vigils; Evening keeps vigils and eligible active repeats.
       const dayCollects = collectData[date] || [];
       const allCollectItems: CollectItem[] = dayCollects.map(c => ({
         title: c.title,
@@ -82,7 +82,11 @@ export class Lectionary {
       const hasVigil = dayCollects.some(c => c.isVigil);
       const morningCollects = allCollectItems.filter((_, i) => !dayCollects[i].isVigil);
       const eveningCollects = hasVigil
-        ? allCollectItems.filter((_, i) => dayCollects[i].isVigil)
+        ? [
+          ...allCollectItems.filter((_, i) => dayCollects[i].eveningRepeatPosition === "before"),
+          ...allCollectItems.filter((_, i) => dayCollects[i].isVigil),
+          ...allCollectItems.filter((_, i) => dayCollects[i].eveningRepeatPosition === "after"),
+        ]
         : allCollectItems;
 
       // Get communion for this day - morning uses non-vigil/non-evening, evening uses vigil or isEvening

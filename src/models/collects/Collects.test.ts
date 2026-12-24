@@ -512,6 +512,34 @@ describe("Collects", () => {
       expect(repeated["2023-01-01"]).toEqual(instance.getAll()["2023-01-01"]);
     });
 
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "Ascension repeats for eight inclusive days without changing other dates in %s",
+      (year) => {
+        const instance = createCollects(`${year}-05-01`);
+        const start = instance.calendar.getAscensionDay();
+        const stop = start.add(8, "day");
+        const all = instance.getAll();
+        instance.collects = instance.collects.map((collect) => {
+          if (collect.title !== "Ascension Day") return collect;
+          const { repeat, ...item } = collect;
+          return item;
+        });
+        const baseline = instance.getAll();
+        for (const [date, existing] of Object.entries(baseline)) {
+          if (date >= start.format("YYYY-MM-DD") && date < stop.format("YYYY-MM-DD")) {
+            expect(all[date].filter((c) => c.title === "Ascension Day")).toHaveLength(1);
+            expect(all[date].at(-1)?.title).toBe("Ascension Day");
+            expect(all[date].filter((c) => c.title !== "Ascension Day")).toEqual(
+              existing.filter((c) => c.title !== "Ascension Day"),
+            );
+          } else {
+            expect(all[date]).toEqual(existing);
+          }
+        }
+        expect(all[stop.format("YYYY-MM-DD")].some((c) => c.title === "Ascension Day")).toBe(false);
+      },
+    );
+
     test("reports an unknown endpoint", () => {
       collects.collects = collects.collects.map((collect) =>
         collect.title === "Christmas Day" ? { ...collect, repeat: { until: "Unknown Feast", position: "after" } } : collect,

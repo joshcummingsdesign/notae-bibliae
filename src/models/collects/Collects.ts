@@ -117,21 +117,40 @@ export class Collects {
     for (const collect of this.matchCollects(repeatCalendar)) {
       const repeat = this.collects.find((c) => collect.title.startsWith(c.title))?.repeat;
       if (!repeat) continue;
-      // Use the unranked calendar so a feast cannot hide the endpoint Sunday.
-      const endpoint = repeatCalendar.find((item) =>
-        stripMarkdownLinks(item.title) === repeat.until && item.date >= collect.date,
-      );
-      if (!endpoint) throw new Error(`Collect repeat endpoint not found: ${repeat.until}`);
-      const stopDate = dayjs(endpoint.date).add(endpoint.isVigil ? 1 : 0, "day");
+      let stopDate: Dayjs;
+      let endingVigilDate: string | undefined;
+      if (repeat.inclusiveDays !== undefined) {
+        stopDate = dayjs(collect.date).add(repeat.inclusiveDays, "day");
+      } else {
+        // Use the unranked calendar so a feast cannot hide the endpoint Sunday.
+        const endpoint = repeatCalendar.find((item) =>
+          stripMarkdownLinks(item.title) === repeat.until && item.date >= collect.date,
+        );
+        if (!endpoint) throw new Error(`Collect repeat endpoint not found: ${repeat.until}`);
+        if (endpoint.isVigil) endingVigilDate = endpoint.date;
+        stopDate = dayjs(endpoint.date).add(endpoint.isVigil ? 1 : 0, "day");
+      }
 
       for (let day = dayjs(collect.date); day.isBefore(stopDate, "day"); day = day.add(1, "day")) {
         if (day.isBefore(startDate, "day") || day.isAfter(endDate, "day")) continue;
         const date = day.format("YYYY-MM-DD");
         const existing = output[date] || [];
-        if (existing.some((c) => c.collect === collect.collect)) continue;
+        const retainInEvening = !collect.isVigil && date !== endingVigilDate && existing.some((c) => c.isVigil);
+        const samePrayer = existing.find((c) => c.collect === collect.collect);
+        if (samePrayer) {
+          if (retainInEvening && !samePrayer.isVigil && !samePrayer.eveningRepeatPosition) {
+            output[date] = existing.map((c) => c === samePrayer
+              ? { ...c, eveningRepeatPosition: repeat.position }
+              : c);
+          }
+          continue;
+        }
+        const repeatedCollect = retainInEvening
+          ? { ...collect, eveningRepeatPosition: repeat.position }
+          : collect;
         output[date] = repeat.position === "before"
-          ? [collect, ...existing]
-          : [...existing, collect];
+          ? [repeatedCollect, ...existing]
+          : [...existing, repeatedCollect];
       }
     }
 
