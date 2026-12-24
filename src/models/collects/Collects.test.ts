@@ -385,7 +385,7 @@ describe("Collects", () => {
           const collect = items.find(
             (item) => item.title === "Third Sunday Before Advent",
           );
-          expect(collect?.collect).toContain("Peace I leave with you");
+          expect(collect?.collect).toContain("keep thy Church and household continually");
         });
 
         test("Second Sunday Before Advent has collect", () => {
@@ -402,10 +402,131 @@ describe("Collects", () => {
           const collect = items.find(
             (item) => item.title === "Second Sunday Before Advent",
           );
-          expect(collect?.collect).toContain("Assist us mercifully");
+          expect(collect?.collect).toContain("destroy the works of the devil");
         });
       });
     });
+  });
+
+  describe("repeat", () => {
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "Christmas repeats only before the endpoint Sunday in %s",
+      (year) => {
+        const instance = createCollects(`${year}-12-25`);
+        const endpoint = instance.calendar.getChristmastideSundays()[0].date;
+        const christmasText = instance.collects.find((c) => c.title === "Christmas Day")!.text;
+        const all = instance.getAll();
+        instance.collects = instance.collects.map((collect) => {
+          if (collect.title !== "Christmas Day") return collect;
+          const { repeat, ...item } = collect;
+          return item;
+        });
+        const baseline = instance.getAll();
+
+        for (const [date, existing] of Object.entries(baseline)) {
+          if (date >= `${year}-12-25` && date < endpoint) {
+            expect(all[date].filter((c) => c.collect === christmasText)).toHaveLength(1);
+            if (existing.some((c) => c.collect === christmasText && c.title !== "Christmas Day")) {
+              expect(all[date]).toEqual(existing);
+            } else {
+              expect(all[date].at(-1)?.title).toBe("Christmas Day");
+              expect(all[date].filter((c) => c.title !== "Christmas Day")).toEqual(
+                existing.filter((c) => c.title !== "Christmas Day"),
+              );
+            }
+          } else {
+            expect(all[date]).toEqual(existing);
+          }
+        }
+      },
+    );
+
+    test.each(["before", "after"] as const)(
+      "%s orders a repeat that ends at a non-vigil feast",
+      (position) => {
+        const instance = createCollects("2025-12-25");
+        instance.collects = instance.collects.map((collect) =>
+          collect.title === "Christmas Day"
+            ? { ...collect, repeat: { until: "The Circumcision of Christ", position } }
+            : collect,
+        );
+        const all = instance.getAll();
+        expect(all["2025-12-24"].some((c) => c.title === "Christmas Day")).toBe(false);
+        const stephen = all["2025-12-26"];
+        expect(stephen[position === "before" ? 0 : stephen.length - 1].title).toBe("Christmas Day");
+        expect(all["2026-01-01"].some((c) => c.title === "Christmas Day")).toBe(false);
+      },
+    );
+
+    test.each(["before", "after"] as const)(
+      "%s skips identical prayer text and preserves the Sunday collect",
+      (position) => {
+        const instance = createCollects("2034-12-25");
+        instance.collects = instance.collects.map((collect) =>
+          collect.title === "Christmas Day"
+            ? { ...collect, repeat: { until: "The Circumcision of Christ", position } }
+            : collect,
+        );
+        const sunday = instance.getAll()["2034-12-31"];
+        expect(sunday).toHaveLength(1);
+        expect(sunday[0].title).toBe("First Sunday After Christmas");
+      },
+    );
+
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "the Sunday repeat stops before the Circumcision in %s",
+      (year) => {
+        const instance = createCollects(`${year}-12-25`);
+        const start = dayjs(instance.calendar.getChristmastideSundays()[0].date);
+        const end = dayjs(`${year + 1}-01-01`);
+        const all = instance.getAll();
+        const title = "First Sunday After Christmas";
+        const text = instance.collects.find((c) => c.title === title)!.text;
+        for (let day = start; day.isBefore(end, "day"); day = day.add(1, "day")) {
+          const collects = all[day.format("YYYY-MM-DD")];
+          expect(collects.filter((c) => c.collect === text)).toHaveLength(1);
+          expect(collects.some((c) => c.title === title)).toBe(true);
+        }
+        instance.collects = instance.collects.map((collect) => {
+          if (collect.title !== title) return collect;
+          const { repeat, ...item } = collect;
+          return item;
+        });
+        expect(all[end.format("YYYY-MM-DD")]).toEqual(instance.getAll()[end.format("YYYY-MM-DD")]);
+      },
+    );
+
+    test("preserves an already selected Sunday collect before its commemoration", () => {
+      const instance = createCollects("2030-12-25");
+      const sunday = instance.getAll()["2030-12-29"];
+      expect(sunday.map((c) => c.title)).toEqual([
+        "First Sunday After Christmas", "Saint Thomas of Canterbury, Bishop and Martyr",
+      ]);
+    });
+
+    test("a same-day endpoint produces no repeat", () => {
+      const instance = createCollects("2022-12-25");
+      expect(instance.calendar.getChristmastideSundays()[0].date).toBe("2023-01-01");
+      const repeated = instance.getAll();
+      instance.collects = instance.collects.map(({ repeat, ...collect }) => collect);
+      expect(repeated["2023-01-01"]).toEqual(instance.getAll()["2023-01-01"]);
+    });
+
+    test("reports an unknown endpoint", () => {
+      collects.collects = collects.collects.map((collect) =>
+        collect.title === "Christmas Day" ? { ...collect, repeat: { until: "Unknown Feast", position: "after" } } : collect,
+      );
+      expect(() => collects.getAll()).toThrow("Collect repeat endpoint not found: Unknown Feast");
+    });
+  });
+
+  test("Good Friday preserves the parent prayer and both child prayers", () => {
+    const goodFriday = collects.getByDay(dayjs("2026-04-03"));
+    const source = collects.queryCollects().find((c) => c.title === "Good Friday")!;
+    expect(goodFriday).toHaveLength(1);
+    expect(goodFriday[0].collect).toBe(source.text);
+    expect(goodFriday[0].children).toEqual(source.children);
+    expect(goodFriday[0].children).toHaveLength(2);
   });
 
   describe("getByDay", () => {
@@ -530,7 +651,7 @@ describe("Collects", () => {
         const dec7 = all["2025-12-07"];
 
         expect(dec7).toBeDefined();
-        expect(dec7.length).toBe(1);
+        expect(dec7.length).toBe(2);
         expect(dec7[0].title).toBe("Second Sunday in Advent");
         // Saint Ambrose should NOT appear
         expect(dec7.some((c) => c.title.includes("Ambrose"))).toBe(false);
@@ -544,6 +665,7 @@ describe("Collects", () => {
 
         // Check any date that has both an Ordinary Sunday and a Saint
         for (const [date, dayCollects] of Object.entries(all)) {
+          if (dayjs(date).day() !== 0) continue;
           const hasSunday = dayCollects.some(
             (c) => c.isSunday && c.rank === 7
           );

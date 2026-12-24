@@ -13,28 +13,27 @@ interface Props {
 
 export const Collects: React.FC<Props> = ({ collects }) => (
   <Wrapper>
-    {collects.map((collect) => {
-      const content = smartQuotes(collect.text).replace(
-        "Amen",
-        "<em>Amen</em>",
-      );
-      const { largeText, rest } = splitCollectOpening(content);
-      return (
-        <Fragment key={collect.title}>
-          <Title>
-            <em>
-              <small>
-                <Grey text={`For ${collect.title}`} />
-              </small>
-            </em>
-          </Title>
-          <StyledText>
-            <Large text={largeText} />
-            <CollectText text={rest} />
-          </StyledText>
-        </Fragment>
-      );
-    })}
+    {collects.map((collect) => (
+      <Fragment key={collect.title}>
+        <Title>
+          <em>
+            <small>
+              <Grey text={`For ${collect.title}`} />
+            </small>
+          </em>
+        </Title>
+        {[collect.text, ...(collect.children || [])].map((text, index) => {
+          const content = smartQuotes(text).replace("Amen", "<em>Amen</em>");
+          const { largeText, rest } = splitCollectOpening(content);
+          return (
+            <StyledText key={index}>
+              <Large text={largeText} />
+              <CollectText text={rest} />
+            </StyledText>
+          );
+        })}
+      </Fragment>
+    ))}
   </Wrapper>
 );
 

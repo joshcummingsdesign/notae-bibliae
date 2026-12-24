@@ -1,11 +1,13 @@
 import dayjs from "dayjs";
-import { describe, test, expect, beforeAll } from "vitest";
+import { assert, describe, test, expect, beforeAll } from "vitest";
 import { Lectionary } from "./Lectionary";
 import { Calendar } from "../calendar";
 import { LectionaryDateMap } from "./types";
 import lessonData from "../lessons/lessons.json";
-import collectData from "../collects/collects.json";
+import rawCollectData from "../collects/collects.json";
 import communionData from "../communion/communion.json";
+
+const collectData = rawCollectData.map(({ repeat, ...collect }) => collect);
 
 // Helper to create Lectionary instances with real Calendar
 const createLectionary = (date: string) =>
@@ -34,6 +36,41 @@ describe("Lectionary", () => {
       expect(() => lectionary.getAll()).not.toThrow();
     });
   });
+
+  test.each(["2033-08-07", "2034-08-07", "2035-08-07"])(
+    "Holy Name on %s retains its collect and communion with normal Office readings",
+    (date) => {
+      const calendar = new Calendar(dayjs(date));
+      const day = new Lectionary(calendar).getAll()[date];
+      expect(day.primaryObservance).toBe("The Holy Name of Jesus");
+      const sunday = calendar.getAllSundays()[dayjs(date).startOf("week").format("YYYY-MM-DD")];
+      const proper = lessonData[sunday as keyof typeof lessonData][dayjs(date).day()];
+      assert(proper && "morning" in proper);
+      for (const office of ["morning", "evening"] as const) {
+        expect(day[office].first).toEqual(proper[office].first);
+        expect(day[office].second).toEqual(proper[office].second);
+        expect(day[office].collects).toContainEqual(
+          expect.objectContaining(collectData.find((c) => c.title === "The Holy Name of Jesus")!),
+        );
+      }
+      expect(day.morning.communion).toEqual(
+        expect.objectContaining(communionData["The Holy Name of Jesus"]),
+      );
+    },
+  );
+
+  test.each([2030, 2031, 2032, 2033, 2034, 2035, 2036])(
+    "every Office has lessons throughout liturgical year %s",
+    (year) => {
+      const data = createLectionary(`${year}-01-01`).getAll();
+      for (const [date, day] of Object.entries(data)) {
+        for (const office of ["morning", "evening"] as const) {
+          expect(day[office].first.length, `${date} ${office} first`).toBeGreaterThan(0);
+          expect(day[office].second.length, `${date} ${office} second`).toBeGreaterThan(0);
+        }
+      }
+    },
+  );
 
   describe("getAll", () => {
     describe("basic functionality", () => {
@@ -297,6 +334,100 @@ describe("Lectionary", () => {
       });
     });
 
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "Christmas repeats in both offices before the endpoint Sunday in %s",
+      (year) => {
+        const calendar = new Calendar(dayjs(`${year}-12-25`));
+        const data = new Lectionary(calendar).getAll();
+        const endpoint = calendar.getChristmastideSundays()[0].date;
+        const christmasText = collectData.find((c) => c.title === "Christmas Day")!.text;
+        for (let day = dayjs(`${year}-12-25`); day.isBefore(dayjs(endpoint), "day"); day = day.add(1, "day")) {
+          for (const office of ["morning", "evening"] as const) {
+            const collects = data[day.format("YYYY-MM-DD")][office].collects;
+            expect(collects.filter((c) => c.text === christmasText)).toHaveLength(1);
+            expect(collects.at(-1)?.title).toBe("Christmas Day");
+          }
+        }
+        for (const office of ["morning", "evening"] as const) {
+          expect(data[endpoint][office].collects.some((c) => c.title === "Christmas Day")).toBe(false);
+        }
+      },
+    );
+
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "Advent repeats through Christmas Eve Morning Prayer in %s",
+      (year) => {
+        const calendar = new Calendar(dayjs(`${year}-12-25`));
+        const data = new Lectionary(calendar).getAll();
+        const title = "First Sunday in Advent";
+        for (let day = calendar.getFirstSundayOfAdvent(); day.isBefore(dayjs(`${year}-12-24`), "day"); day = day.add(1, "day")) {
+          for (const office of ["morning", "evening"] as const) {
+            const collects = data[day.format("YYYY-MM-DD")][office].collects;
+            expect(collects.filter((c) => c.title === title)).toHaveLength(1);
+            expect(collects.at(-1)?.title).toBe(title);
+          }
+        }
+        const eve = data[`${year}-12-24`];
+        expect(eve.morning.collects.filter((c) => c.title === title)).toHaveLength(1);
+        expect(eve.evening.collects.map((c) => c.title)).toEqual(["Christmas Eve"]);
+        for (const office of ["morning", "evening"] as const) {
+          expect(data[`${year}-12-25`][office].collects.some((c) => c.title === title)).toBe(false);
+        }
+      },
+    );
+
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "the same Christmas prayer continues through December 31 in both offices in %s",
+      (year) => {
+        const calendar = new Calendar(dayjs(`${year}-12-25`));
+        const data = new Lectionary(calendar).getAll();
+        const sunday = calendar.getChristmastideSundays()[0].date;
+        const text = collectData.find((c) => c.title === "Christmas Day")!.text;
+        for (let day = 25; day <= 31; day++) {
+          const date = `${year}-12-${day}`;
+          const title = date < sunday ? "Christmas Day" : "First Sunday After Christmas";
+          for (const office of ["morning", "evening"] as const) {
+            const collects = data[date][office].collects;
+            expect(collects.filter((c) => c.text === text)).toHaveLength(1);
+            expect(collects.some((c) => c.title === title)).toBe(true);
+          }
+        }
+        for (const office of ["morning", "evening"] as const) {
+          const titles = data[`${year + 1}-01-01`][office].collects.map((c) => c.title);
+          expect(titles[0]).toBe("The Circumcision of Christ");
+          expect(titles).not.toContain("Christmas Day");
+          expect(titles.filter((title) => title === "First Sunday After Christmas")).toHaveLength(
+            sunday === `${year + 1}-01-01` ? 1 : 0,
+          );
+        }
+      },
+    );
+
+    test.each([2020, 2021, 2022, 2023, 2024, 2025, 2026, 2030, 2031, 2032, 2033, 2034, 2035])(
+      "Palm Sunday repeats until Good Friday, which has three prayers, in %s",
+      (year) => {
+        const calendar = new Calendar(dayjs(`${year}-04-01`));
+        const data = new Lectionary(calendar).getAll();
+        const palmSunday = calendar.getEasterSunday().subtract(7, "day");
+        const goodFriday = calendar.getEasterSunday().subtract(2, "day");
+        for (let day = palmSunday; day.isBefore(goodFriday, "day"); day = day.add(1, "day")) {
+          for (const office of ["morning", "evening"] as const) {
+            const collects = data[day.format("YYYY-MM-DD")][office].collects;
+            expect(collects.filter((c) => c.title === "Palm Sunday")).toHaveLength(1);
+            expect(collects.at(-1)?.title).toBe("Palm Sunday");
+          }
+        }
+        const source = collectData.find((c) => c.title === "Good Friday")!;
+        for (const office of ["morning", "evening"] as const) {
+          const collects = data[goodFriday.format("YYYY-MM-DD")][office].collects;
+          expect(collects).toHaveLength(1);
+          expect(collects[0].title).toBe("Good Friday");
+          expect([collects[0].text, ...collects[0].children!]).toEqual([source.text, ...source.children!]);
+          expect(collects[0].children).toHaveLength(2);
+        }
+      },
+    );
+
     describe("Advent season", () => {
       test.each([
         ["2025-11-30", "First Sunday in Advent"],
@@ -306,6 +437,7 @@ describe("Lectionary", () => {
       ] as const)("%s retains its lessons, collect, and communion", (date, title) => {
         const day = allData[date];
         const lessons = lessonData[title][0];
+        assert(lessons);
         for (const office of ["morning", "evening"] as const) {
           expect(day[office].first).toEqual(lessons[office].first);
           expect(day[office].second).toEqual(lessons[office].second);
@@ -342,6 +474,7 @@ describe("Lectionary", () => {
         const day = data[date];
         expect(day.primaryObservance).toBe(title);
         const lessons = lessonData[title as keyof typeof lessonData][0];
+        assert(lessons && "morning" in lessons);
         for (const office of ["morning", "evening"] as const) {
           expect(day[office].first).toEqual(lessons[office].first);
           expect(day[office].second).toEqual(lessons[office].second);
@@ -365,6 +498,7 @@ describe("Lectionary", () => {
       const day = allData[date];
       expect(day.primaryObservance).toBe(title);
       const lessons = lessonData[title][0];
+      assert(lessons);
       for (const office of ["morning", "evening"] as const) {
         expect(day[office].first).toEqual(lessons[office].first);
         expect(day[office].second).toEqual(lessons[office].second);
@@ -386,6 +520,7 @@ describe("Lectionary", () => {
       const day = allData[date];
       expect(day.primaryObservance).toBe(title);
       const lessons = lessonData[title][0];
+      assert(lessons);
       for (const office of ["morning", "evening"] as const) {
         expect(day[office].first).toEqual(lessons[office].first);
         expect(day[office].second).toEqual(lessons[office].second);

@@ -13,7 +13,7 @@ export class Collects {
 
   constructor(calendar: Calendar) {
     this.calendar = calendar;
-    this.collects = collectItems;
+    this.collects = collectItems as CollectItem[];
   }
 
   /**
@@ -36,6 +36,7 @@ export class Collects {
           ...item,
           title,
           collect: collect.text,
+          children: collect.children,
           source: collect.source,
           notes: collect.notes,
         },
@@ -109,6 +110,29 @@ export class Collects {
       }
 
       currentDay = currentDay.add(1, "day");
+    }
+
+    // Add repeats after normal selection so they do not change primary tracking.
+    const repeatCalendar = this.calendar.queryCalendarItems();
+    for (const collect of this.matchCollects(repeatCalendar)) {
+      const repeat = this.collects.find((c) => collect.title.startsWith(c.title))?.repeat;
+      if (!repeat) continue;
+      // Use the unranked calendar so a feast cannot hide the endpoint Sunday.
+      const endpoint = repeatCalendar.find((item) =>
+        stripMarkdownLinks(item.title) === repeat.until && item.date >= collect.date,
+      );
+      if (!endpoint) throw new Error(`Collect repeat endpoint not found: ${repeat.until}`);
+      const stopDate = dayjs(endpoint.date).add(endpoint.isVigil ? 1 : 0, "day");
+
+      for (let day = dayjs(collect.date); day.isBefore(stopDate, "day"); day = day.add(1, "day")) {
+        if (day.isBefore(startDate, "day") || day.isAfter(endDate, "day")) continue;
+        const date = day.format("YYYY-MM-DD");
+        const existing = output[date] || [];
+        if (existing.some((c) => c.collect === collect.collect)) continue;
+        output[date] = repeat.position === "before"
+          ? [collect, ...existing]
+          : [...existing, collect];
+      }
     }
 
     return output;

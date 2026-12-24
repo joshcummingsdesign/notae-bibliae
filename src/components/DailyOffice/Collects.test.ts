@@ -1,6 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { smartQuotes } from "@/utils/smartQuotes";
-import { splitCollectOpening } from "./Collects";
+import { Collects, splitCollectOpening } from "./Collects";
+import { createElement } from "react";
+import { cleanup, render } from "@testing-library/react";
+import { ThemeProvider } from "@mui/material/styles";
+import { theme } from "@/theme";
+
+afterEach(cleanup);
+
+describe("Collects rendering", () => {
+  it("renders child prayers in order under the parent's title", () => {
+    const { container } = render(createElement(ThemeProvider, {
+      theme,
+      children: createElement(Collects, {
+        collects: [{ title: "Good Friday", text: "First prayer.", children: ["Second prayer.", "Third prayer."] }],
+      }),
+    }));
+    expect(Array.from(container.querySelectorAll("p"), (p) => p.textContent)).toEqual([
+      "For Good Friday", "First prayer.", "Second prayer.", "Third prayer.",
+    ]);
+  });
+});
 
 describe("smartQuotes", () => {
   it.each([

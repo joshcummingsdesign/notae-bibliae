@@ -136,9 +136,12 @@ export class Lessons {
         event && event.length > 0
           ? event.find((e) => e.isFeast) || event[0]
           : undefined;
-      const lookupKey = preferredEvent
+      let lookupKey = preferredEvent
         ? stripMarkdownLinks(preferredEvent.title)
         : "";
+      if (index === 0 && !data[lookupKey]?.[0]?.morning) {
+        lookupKey = sundays[date] || lookupKey;
+      }
       const dateLessons = data[dateStr];
       const lessons = data[lookupKey];
       const lessonEntry = lessons?.[0];

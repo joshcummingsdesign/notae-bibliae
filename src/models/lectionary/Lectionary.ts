@@ -75,6 +75,7 @@ export class Lectionary {
       const allCollectItems: CollectItem[] = dayCollects.map(c => ({
         title: c.title,
         text: c.collect,
+        children: c.children,
         source: c.source,
         notes: c.notes,
       }));

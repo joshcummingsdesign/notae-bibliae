@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { describe, test, expect, beforeEach } from "vitest";
+import { assert, describe, test, expect, beforeEach } from "vitest";
 import { Lessons } from "./Lessons";
 import { Calendar } from "../calendar";
 import lessonData from "./lessons.json";
@@ -19,6 +19,36 @@ describe("Lessons", () => {
     test("creates instance with Calendar dependency", () => {
       expect(lessons).toBeInstanceOf(Lessons);
     });
+  });
+
+  describe("feasts without Office readings", () => {
+    test.each([
+      "2030-09-08", "2031-09-14", "2031-11-02",
+      "2032-08-15", "2033-08-07", "2034-07-02",
+    ])("%s uses the underlying Sunday readings", (date) => {
+      const calendar = new Calendar(dayjs(date));
+      const sunday = calendar.getAllSundays()[date];
+      const proper = lessonData[sunday as keyof typeof lessonData][0];
+      assert(proper && "morning" in proper);
+      const entry = new Lessons(calendar).getAll()[date];
+      expect(entry.title).toBe(sunday);
+      expect(entry.morning).toEqual(proper.morning);
+      expect(entry.evening).toEqual(proper.evening);
+    });
+
+    test.each(["2034-08-07", "2035-08-07"])(
+      "Holy Name on %s uses the normal weekday readings",
+      (date) => {
+        const day = dayjs(date);
+        const calendar = new Calendar(day);
+        const sunday = calendar.getAllSundays()[day.startOf("week").format("YYYY-MM-DD")];
+        const proper = lessonData[sunday as keyof typeof lessonData][day.day()];
+        assert(proper && "morning" in proper);
+        const entry = new Lessons(calendar).getAll()[date];
+        expect(entry.morning).toEqual(proper.morning);
+        expect(entry.evening).toEqual(proper.evening);
+      },
+    );
   });
 
   describe("getAll", () => {
@@ -238,6 +268,7 @@ describe("Lessons", () => {
         const entry = lessons.getAll()[date];
         expect(entry.title).toBe(title);
         const readings = lessonData[title as keyof typeof lessonData][0];
+        assert(readings && "morning" in readings);
         expect(entry.morning).toEqual(readings.morning);
         expect(entry.evening).toEqual(readings.evening);
       });

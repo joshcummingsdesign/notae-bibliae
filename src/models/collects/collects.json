@@ -2,7 +2,10 @@
   {
     "title": "First Sunday in Advent",
     "text": "Almighty God, give us grace that we may cast away the works of darkness, and put upon us the armour of light, now in the time of this mortal life, in which thy Son Jesus Christ came to visit us in · great humility; that in the last day, when he shall come again in his glorious majesty to judge both the quick and the dead, we may rise to the life immor·tal, through him who liveth and reigneth with thee and the Holy Ghost, · now and ever. Amen.",
-    "notes": "The Prayer Book repeats this collect until Christmas Day; however, this customary does not repeat the collect according to ancient precedent."
+    "repeat": {
+      "until": "Christmas Eve",
+      "position": "after"
+    }
   },
   {
     "title": "Saint Andrew, Apostle",
@@ -57,7 +60,11 @@
   },
   {
     "title": "Christmas Day",
-    "text": "Almighty God, who hast given us thy only-begotten Son to take our nature upon him, and as at this time to be born of · a pure virgin; Grant that we being regenerate, and made thy children by adoption and grace, may daily be renew-ed by thy Holy Spi·rit; through the same our Lord Jesus Christ, who liveth and reigneth with thee and the same Spirit ever, one God, world · without end. Amen."
+    "text": "Almighty God, who hast given us thy only-begotten Son to take our nature upon him, and as at this time to be born of · a pure virgin; Grant that we being regenerate, and made thy children by adoption and grace, may daily be renew-ed by thy Holy Spi·rit; through the same our Lord Jesus Christ, who liveth and reigneth with thee and the same Spirit ever, one God, world · without end. Amen.",
+    "repeat": {
+      "until": "First Sunday After Christmas",
+      "position": "after"
+    }
   },
   {
     "title": "Saint Stephen, Deacon and Martyr",
@@ -78,7 +85,11 @@
   },
   {
     "title": "First Sunday After Christmas",
-    "text": "Almighty God, who hast given us thy only-begotten Son to take our nature upon him, and as at this time to be born of · a pure virgin; Grant that we being regenerate, and made thy children by adoption and grace, may daily be renew-ed by thy Holy Spi·rit; through the same our Lord Jesus Christ, who liveth and reigneth with thee and the same Spirit ever, one God, world · without end. Amen."
+    "text": "Almighty God, who hast given us thy only-begotten Son to take our nature upon him, and as at this time to be born of · a pure virgin; Grant that we being regenerate, and made thy children by adoption and grace, may daily be renew-ed by thy Holy Spi·rit; through the same our Lord Jesus Christ, who liveth and reigneth with thee and the same Spirit ever, one God, world · without end. Amen.",
+    "repeat": {
+      "until": "The Circumcision of Christ",
+      "position": "after"
+    }
   },
   {
     "title": "The Circumcision of Christ",
@@ -134,7 +145,7 @@
   },
   {
     "title": "Saint Polycarp, Bishop and Martyr",
-    "text": "O God, the Maker of heaven and earth, who didst give thy venerable servant, the holy and gentle Polycarp, the boldness to confess Jesus Christ as King and Savior and the steadfastness to die · for that faith; Give us grace, following his example, to share the cup of Christ and to rise to eternal · life; through Jesus Christ our Lord, who liveth and reigneth with thee and the Holy Ghost, one God, now · and for ever. Amen.",
+    "text": "O God, the Maker of heaven and earth, who didst give thy venerable servant, the holy and gentle Polycarp, the boldness to confess Jesus Christ as King and Saviour and the steadfastness to die · for that faith; Give us grace, following his example, to share the cup of Christ and to rise to eternal · life; through Jesus Christ our Lord, who liveth and reigneth with thee and the Holy Ghost, one God, now · and for ever. Amen.",
     "source": "Lesser Feasts and Fasts (2024)"
   },
   {
@@ -289,7 +300,10 @@
   {
     "title": "Palm Sunday",
     "text": "Almighty and everlasting God, who, of thy tender love towards mankind, hast sent thy Son, our Saviour Jesus Christ, to take upon him our flesh, and to suffer death upon the cross, that all mankind should follow the example of his · great humility; Mercifully grant, that we may both follow the example of his patience, and also be made partakers of his Resurrec·tion; through the same · Jesus Christ our Lord. Amen.",
-    "notes": "The Prayer Book repeats this collect until Good Friday; however, this customary does not repeat the collect according to ancient precedent."
+    "repeat": {
+      "until": "Good Friday",
+      "position": "after"
+    }
   },
   {
     "title": "Monday in Holy Week",
@@ -309,7 +323,11 @@
   },
   {
     "title": "Good Friday",
-    "text": "Almighty God, we beseech thee graciously to behold · this thy family, for which our Lord Jesus Christ was contented to be betray-ed, and given up into the hands of wicked men, and to suffer death upon the · cross; who now liveth and reigneth with thee and the Holy Ghost ever, one God, world · without end. Amen."
+    "text": "Almighty God, we beseech thee graciously to behold · this thy family, for which our Lord Jesus Christ was contented to be betray-ed, and given up into the hands of wicked men, and to suffer death upon the · cross; who now liveth and reigneth with thee and the Holy Ghost ever, one God, world · without end. Amen.",
+    "children": [
+      "Almighty and everlasting God, by whose Spirit the whole body of the Church is govern-ed and · sanctifi-ed; Receive our supplications and prayers, which we offer before thee for all estates of men in thy holy · Church, that every member of the same, in his vocation and ministry, may truly and godly serve · thee; through our Lord and · Saviour Jesus Christ. Amen.",
+      "O merciful God, who hast made all men, and hatest nothing that thou hast made, nor desirest the death of a sinner, but rather that he should be conver·ted and live; Have mercy upon all who know thee not as thou art reveal-ed in the Gospel of thy · Son. Take from them all ignorance, hardness of heart, and contempt of thy Word; and so fetch them home, bless-ed Lord, to thy · fold, that they may be made one flock under one shepherd, Jesus Christ our Lord, who liveth and reigneth with thee and the Holy Spirit, one God, world · without end. Amen."
+    ]
   },
   {
     "title": "Holy Saturday",
@@ -322,7 +340,10 @@
   {
     "title": "Easter Day",
     "text": "Almighty God, who through thine only-begotten Son Jesus Christ hast overcome death, and open-ed unto us the gate of ever·lasting life; We humbly beseech thee that, as by thy special grace preventing us thou dost put into our minds good desires, so by thy continual help we may bring the same to good e·ffect; through the same Jesus Christ our Lord, who liveth and reigneth with thee and the Holy Ghost ever, one God, world · without end. Amen.",
-    "notes": "The Prayer Book directs that this collect be said daily during Easter Week; however, in this customary, each day of Easter Week has its own collect, according to ancient precedent."
+    "repeat": {
+      "until": "Low Sunday",
+      "position": "after"
+    }
   },
   {
     "title": "Monday in Easter Week",
@@ -417,7 +438,7 @@
   },
   {
     "title": "Saint Bede the Venerable, Priest",
-    "text": "Almighty God, who hast enrich-ed thy Church with the learning and holiness of thy · servant Bede; Grant us to find in Scripture and disciplin-ed prayer the image of thy Son our Savior Jesus · Christ, and to fashion our lives according to his likeness, to the glory of thy great Name and to the benefit of thy holy · Church; through the same · Jesus Christ our Lord. Amen.",
+    "text": "Almighty God, who hast enrich-ed thy Church with the learning and holiness of thy · servant Bede; Grant us to find in Scripture and disciplin-ed prayer the image of thy Son our Saviour Jesus · Christ, and to fashion our lives according to his likeness, to the glory of thy great Name and to the benefit of thy holy · Church; through the same · Jesus Christ our Lord. Amen.",
     "source": "Lesser Feasts and Fasts (2024)"
   },
   {
@@ -630,7 +651,7 @@
   },
   {
     "title": "Saint Cyprian, Bishop and Martyr",
-    "text": "Almighty God, who gave to thy servant Cyprian boldness to confess the Name of our Savior Jesus Christ before the rulers of this world and courage to die · for this faith; Grant that we may always be ready to give a reason for the hope that is in us and to suffer gladly for the sake of our Lord Jesus · Christ; who liveth and reigneth with thee and the Holy Ghost, one God, for e·ver and ever. Amen.",
+    "text": "Almighty God, who gave to thy servant Cyprian boldness to confess the Name of our Saviour Jesus Christ before the rulers of this world and courage to die · for this faith; Grant that we may always be ready to give a reason for the hope that is in us and to suffer gladly for the sake of our Lord Jesus · Christ; who liveth and reigneth with thee and the Holy Ghost, one God, for e·ver and ever. Amen.",
     "source": "Lesser Feasts and Fasts (2024)"
   },
   {
