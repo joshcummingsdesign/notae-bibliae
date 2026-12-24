@@ -205,7 +205,7 @@ describe("Lessons", () => {
         expect(all["2025-12-27"]?.title).toBe(
           "Saint John, Apostle and Evangelist",
         );
-        expect(all["2025-12-28"]?.title).toBe("The Holy Innocents");
+        expect(all["2025-12-28"]?.title).toBe("The Holy Innocents, Martyrs");
       });
 
       test("Sundays after Christmas have lessons", () => {

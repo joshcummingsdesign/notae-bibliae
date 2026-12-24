@@ -597,7 +597,7 @@ export const menuItems: MenuNode[] = [
                   },
                   {
                     title: "The Holy Innocents",
-                    link: "/church/liturgical-year/seasons/christmastide/holy-innocents",
+                    link: "/church/liturgical-year/seasons/christmastide/the-holy-innocents",
                   },
                   {
                     title: "The Circumcision of Christ",
@@ -1935,6 +1935,10 @@ export const menuItems: MenuNode[] = [
               {
                 title: "Elizabeth",
                 link: "/people/saints/biblical/elizabeth",
+              },
+              {
+                title: "The Holy Innocents",
+                link: "/people/saints/biblical/the-holy-innocents",
               },
               {
                 title: "Joachim",
