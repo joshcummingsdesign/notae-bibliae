@@ -2,6 +2,7 @@ import { describe, test, expect, beforeEach } from "vitest";
 import { Communion } from "./Communion";
 import { Calendar } from "../calendar";
 import dayjs from "dayjs";
+import { stripMarkdownLinks } from "../../utils/markdown";
 
 // Helper to create Communion instances with real Calendar
 const createCommunion = (date: string) =>
@@ -27,6 +28,62 @@ describe("Communion", () => {
   });
 
   describe("getAll", () => {
+    describe("Christmas readings before the First Sunday After Christmas", () => {
+      test.each(["2028-12-29", "2028-12-30", "2033-12-29", "2033-12-30", "2033-12-31"])(
+        "%s repeats the Christmas proper with the actual date",
+        (date) => {
+          const instance = createCommunion(date);
+          expect(instance.getByDay(dayjs(date))).toEqual([
+            expect.objectContaining({
+              title: "Christmas Day",
+              date,
+              ...instance.readings["Christmas Day"],
+            }),
+          ]);
+        },
+      );
+
+      // Cover all seven Christmas weekdays and the 2033–2034 boundary case.
+      test.each([2022, 2023, 2024, 2025, 2026, 2027, 2028, 2033, 2034])(
+        "%i adds only eligible December 29–31 readings and preserves all existing propers",
+        (year) => {
+          const instance = createCommunion(`${year}-12-25`);
+          const calendar = instance.calendar.getAll();
+          const all = instance.getAll();
+          const christmas = all[`${year}-12-25`][0];
+          // Independently calculate the next Sunday strictly after Christmas.
+          const christmasDay = dayjs(`${year}-12-25`);
+          const sunday = christmasDay.add(7 - christmasDay.day(), "day").format("YYYY-MM-DD");
+          let date = instance.calendar.getFirstSundayOfAdvent();
+          const end = instance.calendar.getNextFirstSundayOfAdvent();
+          while (date.isBefore(end, "day")) {
+            const key = date.format("YYYY-MM-DD");
+            const existing = (calendar[key] || []).flatMap((item) => {
+              const title = stripMarkdownLinks(item.title);
+              const proper = instance.readings[title];
+              return proper ? [{ ...item, title, ...proper }] : [];
+            });
+            const daytime = existing.find((item) => !item.isVigil);
+            const eligible = key >= `${year}-12-29` && key <= `${year}-12-31` && key < sunday;
+            const expectedDaytime = daytime || (eligible ? { ...christmas, date: key } : undefined);
+            expect(all[key] || [], key).toEqual([
+              ...(expectedDaytime ? [expectedDaytime] : []),
+              ...existing.filter((item) => item.isVigil),
+            ]);
+            date = date.add(1, "day");
+          }
+          expect(all[`${year + 1}-01-01`][0].title).toBe("The Circumcision of Christ");
+        },
+      );
+
+      test("2034 stops at the December 31 Sunday", () => {
+        const all = createCommunion("2034-12-25").getAll();
+        expect(all["2034-12-29"][0].title).toBe("Christmas Day");
+        expect(all["2034-12-30"][0].title).toBe("Christmas Day");
+        expect(all["2034-12-31"][0].title).toBe("First Sunday After Christmas");
+      });
+    });
+
     test.each([
       ["2035-11-11", "Third Sunday Before Advent"],
       ["2035-11-18", "Second Sunday Before Advent"],

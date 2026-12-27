@@ -38,6 +38,31 @@ describe("Lectionary", () => {
     });
   });
 
+  test.each([2022, 2023, 2024, 2025, 2026, 2027, 2028, 2033, 2034])(
+    "%i exposes repeated Christmas Communion in the daily lectionary",
+    (year) => {
+      const all = createLectionary(`${year}-12-25`).getAll();
+      const sunday = dayjs(`${year}-12-25`).add(
+        7 - dayjs(`${year}-12-25`).day(), "day",
+      ).format("YYYY-MM-DD");
+      for (const day of [29, 30, 31]) {
+        const date = `${year}-12-${day}`;
+        const title = date < sunday ? "Christmas Day" :
+          date === sunday ? "First Sunday After Christmas" : undefined;
+        if (title) {
+          expect(all[date].morning.communion).toEqual(
+            expect.objectContaining(communionData[title]),
+          );
+        } else {
+          expect(all[date].morning.communion).toBeUndefined();
+        }
+        expect(all[date].evening.communion).toBeUndefined();
+        expect(all[date].morning.first.length).toBeGreaterThan(0);
+        expect(all[date].evening.first.length).toBeGreaterThan(0);
+      }
+    },
+  );
+
   test.each(["2033-08-07", "2034-08-07", "2035-08-07"])(
     "Holy Name on %s retains its collect and communion with normal Office readings",
     (date) => {

@@ -47,12 +47,30 @@ export class Communion {
       .subtract(1, "day");
 
     const output: CommunionDateMap = {};
+    const christmasDate = `${startDate.year()}-12-25`;
+    const christmas = this.matchReadings(calendarData[christmasDate] || []).find(
+      (item) => item.title === "Christmas Day",
+    );
+    const firstSundayAfterChristmas = this.calendar
+      .getChristmastideSundays()
+      .find((item) => item.title === "First Sunday After Christmas")!;
     let currentDay = startDate;
 
     while (currentDay.isSameOrBefore(endDate, "day")) {
       const date = currentDay.format("YYYY-MM-DD");
       const calendarItems = calendarData[date] || [];
       const todayReadings = this.matchReadings(calendarItems);
+
+      // Repeat Christmas on December 29–31 only before its first Sunday.
+      if (
+        christmas &&
+        currentDay.month() === 11 &&
+        currentDay.date() >= 29 &&
+        date < firstSundayAfterChristmas.date &&
+        !todayReadings.some((item) => !item.isVigil)
+      ) {
+        todayReadings.unshift({ ...christmas, date });
+      }
 
       // Only one communion per day unless the second is a vigil
       const filtered =
