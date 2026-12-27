@@ -63,6 +63,29 @@ describe("Lectionary", () => {
     },
   );
 
+  test.each([2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034])(
+    "%i exposes repeated Epiphany Communion in the daily lectionary",
+    (year) => {
+      const epiphany = dayjs(`${year}-01-06`);
+      const sunday = epiphany.add(7 - epiphany.day(), "day");
+      const all = createLectionary(`${year}-01-06`).getAll();
+      let date = epiphany.add(1, "day");
+      while (date.isBefore(sunday, "day")) {
+        const entry = all[date.format("YYYY-MM-DD")];
+        expect(entry.morning.communion).toEqual(
+          expect.objectContaining(communionData["The Epiphany"]),
+        );
+        expect(entry.evening.communion).toBeUndefined();
+        expect(entry.morning.first.length).toBeGreaterThan(0);
+        expect(entry.evening.first.length).toBeGreaterThan(0);
+        date = date.add(1, "day");
+      }
+      expect(all[sunday.format("YYYY-MM-DD")].morning.communion).toEqual(
+        expect.objectContaining(communionData["First Sunday After Epiphany"]),
+      );
+    },
+  );
+
   test.each(["2033-08-07", "2034-08-07", "2035-08-07"])(
     "Holy Name on %s retains its collect and communion with normal Office readings",
     (date) => {

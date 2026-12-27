@@ -44,13 +44,16 @@ describe("Communion", () => {
       );
 
       // Cover all seven Christmas weekdays and the 2033–2034 boundary case.
-      test.each([2022, 2023, 2024, 2025, 2026, 2027, 2028, 2033, 2034])(
-        "%i adds only eligible December 29–31 readings and preserves all existing propers",
+      test.each([2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034])(
+        "%i adds only eligible Christmas and Epiphany readings and preserves all existing propers",
         (year) => {
           const instance = createCommunion(`${year}-12-25`);
           const calendar = instance.calendar.getAll();
           const all = instance.getAll();
           const christmas = all[`${year}-12-25`][0];
+          const epiphanyDate = `${year + 1}-01-06`;
+          const epiphany = all[epiphanyDate][0];
+          const epiphanySunday = dayjs(epiphanyDate).add(7 - dayjs(epiphanyDate).day(), "day").format("YYYY-MM-DD");
           // Independently calculate the next Sunday strictly after Christmas.
           const christmasDay = dayjs(`${year}-12-25`);
           const sunday = christmasDay.add(7 - christmasDay.day(), "day").format("YYYY-MM-DD");
@@ -65,7 +68,8 @@ describe("Communion", () => {
             });
             const daytime = existing.find((item) => !item.isVigil);
             const eligible = key >= `${year}-12-29` && key <= `${year}-12-31` && key < sunday;
-            const expectedDaytime = daytime || (eligible ? { ...christmas, date: key } : undefined);
+            const expectedDaytime = daytime || (eligible ? { ...christmas, date: key } :
+              key > epiphanyDate && key < epiphanySunday ? { ...epiphany, date: key } : undefined);
             expect(all[key] || [], key).toEqual([
               ...(expectedDaytime ? [expectedDaytime] : []),
               ...existing.filter((item) => item.isVigil),
@@ -81,6 +85,47 @@ describe("Communion", () => {
         expect(all["2034-12-29"][0].title).toBe("Christmas Day");
         expect(all["2034-12-30"][0].title).toBe("Christmas Day");
         expect(all["2034-12-31"][0].title).toBe("First Sunday After Christmas");
+      });
+    });
+
+    describe("Epiphany readings before the First Sunday After Epiphany", () => {
+      test.each([2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034])(
+        "%i repeats only before the Sunday and preserves existing propers",
+        (year) => {
+          const instance = createCommunion(`${year}-01-06`);
+          const all = instance.getAll();
+          const calendar = instance.calendar.getAll();
+          const epiphanyDate = `${year}-01-06`;
+          const epiphany = all[epiphanyDate][0];
+          const sunday = dayjs(epiphanyDate).add(7 - dayjs(epiphanyDate).day(), "day").format("YYYY-MM-DD");
+          for (let day = 7; day <= 14; day++) {
+            const date = `${year}-01-${String(day).padStart(2, "0")}`;
+            const existing = (calendar[date] || []).flatMap((item) => {
+              const title = stripMarkdownLinks(item.title);
+              const proper = instance.readings[title];
+              return proper ? [{ ...item, title, ...proper }] : [];
+            });
+            const daytime = existing.find((item) => !item.isVigil) ||
+              (date < sunday ? { ...epiphany, date } : undefined);
+            expect(all[date] || [], date).toEqual([
+              ...(daytime ? [daytime] : []),
+              ...existing.filter((item) => item.isVigil),
+            ]);
+          }
+          expect(all[sunday][0].title).toBe("First Sunday After Epiphany");
+        },
+      );
+
+      test("2030 repeats through January 12 and stops on January 13", () => {
+        const all = createCommunion("2030-01-06").getAll();
+        for (let day = 7; day <= 12; day++) {
+          const date = `2030-01-${String(day).padStart(2, "0")}`;
+          expect(all[date][0]).toEqual(expect.objectContaining({
+            date, title: "The Epiphany", ...communion.readings["The Epiphany"],
+          }));
+        }
+        expect(all["2030-01-13"][0].title).toBe("First Sunday After Epiphany");
+        expect(all["2030-01-14"]).toBeUndefined();
       });
     });
 

@@ -54,6 +54,13 @@ export class Communion {
     const firstSundayAfterChristmas = this.calendar
       .getChristmastideSundays()
       .find((item) => item.title === "First Sunday After Christmas")!;
+    const epiphanyDate = this.calendar.getEpiphany().format("YYYY-MM-DD");
+    const epiphany = this.matchReadings(calendarData[epiphanyDate] || []).find(
+      (item) => item.title === "The Epiphany",
+    );
+    const firstSundayAfterEpiphany = this.calendar
+      .getEpiphanytideSundays()
+      .find((item) => item.title === "First Sunday After Epiphany")!;
     let currentDay = startDate;
 
     while (currentDay.isSameOrBefore(endDate, "day")) {
@@ -70,6 +77,16 @@ export class Communion {
         !todayReadings.some((item) => !item.isVigil)
       ) {
         todayReadings.unshift({ ...christmas, date });
+      }
+
+      // Repeat Epiphany from January 7 until its first Sunday.
+      if (
+        epiphany &&
+        date > epiphanyDate &&
+        date < firstSundayAfterEpiphany.date &&
+        !todayReadings.some((item) => !item.isVigil)
+      ) {
+        todayReadings.unshift({ ...epiphany, date });
       }
 
       // Only one communion per day unless the second is a vigil
