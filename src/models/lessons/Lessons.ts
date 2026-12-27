@@ -139,6 +139,13 @@ export class Lessons {
       let lookupKey = preferredEvent
         ? stripMarkdownLinks(preferredEvent.title)
         : "";
+      // A lesser saint may precede the weekday note without having Office propers.
+      if (!data[lookupKey]?.[0]?.morning) {
+        const weekdayNote = event?.find((item) =>
+          item.isNote && item.title.endsWith("After Ash Wednesday"),
+        );
+        if (weekdayNote) lookupKey = stripMarkdownLinks(weekdayNote.title);
+      }
       if (index === 0 && !data[lookupKey]?.[0]?.morning) {
         lookupKey = sundays[date] || lookupKey;
       }

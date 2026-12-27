@@ -572,20 +572,20 @@ export class Calendar {
       {
         date: ashWednesday.add(1, "day").format("YYYY-MM-DD"),
         title: "Thursday After Ash Wednesday",
-        rank: 3,
-        isGreaterObservance: true,
+        rank: 9,
+        isNote: true,
       },
       {
         date: ashWednesday.add(2, "day").format("YYYY-MM-DD"),
         title: "Friday After Ash Wednesday",
-        rank: 3,
-        isGreaterObservance: true,
+        rank: 9,
+        isNote: true,
       },
       {
         date: ashWednesday.add(3, "day").format("YYYY-MM-DD"),
         title: "Saturday After Ash Wednesday",
-        rank: 3,
-        isGreaterObservance: true,
+        rank: 9,
+        isNote: true,
       },
       ...lentSundays,
       {

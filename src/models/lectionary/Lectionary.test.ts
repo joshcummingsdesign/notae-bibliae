@@ -38,6 +38,28 @@ describe("Lectionary", () => {
     });
   });
 
+  test.each([
+    ["2025-03-07", "Saints Perpetua and Felicity, Martyrs", "Friday After Ash Wednesday"],
+    ["2030-03-07", "Saints Perpetua and Felicity, Martyrs", "Thursday After Ash Wednesday"],
+    ["2030-03-08", "Saint Thomas Aquinas, Priest", "Friday After Ash Wednesday"],
+    ["2035-02-10", "Saint Scholastica, Virgin", "Saturday After Ash Wednesday"],
+  ])("%s retains the saint, weekday lessons, and Ash Wednesday Communion", (date, saint, weekday) => {
+    const calendar = new Calendar(dayjs(date));
+    const events = calendar.getAll()[date];
+    expect(events.map((item) => item.rank)).toEqual([6, 9]);
+    const day = new Lectionary(calendar).getAll()[date];
+    expect(day.primaryObservance).toBe(saint);
+    expect(day.secondaryObservance).toBe(weekday);
+    const proper = lessonData[weekday as keyof typeof lessonData][0]!;
+    assert("morning" in proper);
+    for (const office of ["morning", "evening"] as const) {
+      expect(day[office].first).toEqual(proper[office].first);
+      expect(day[office].second).toEqual(proper[office].second);
+      expect(day[office].collects.some((collect) => collect.title === saint)).toBe(true);
+    }
+    expect(day.morning.communion).toEqual(expect.objectContaining(communionData["Ash Wednesday"]));
+  });
+
   test.each([2022, 2023, 2024, 2025, 2026, 2027, 2028, 2033, 2034])(
     "%i exposes repeated Christmas Communion in the daily lectionary",
     (year) => {
@@ -83,6 +105,36 @@ describe("Lectionary", () => {
       expect(all[sunday.format("YYYY-MM-DD")].morning.communion).toEqual(
         expect.objectContaining(communionData["First Sunday After Epiphany"]),
       );
+    },
+  );
+
+  test.each([1912, 2026, 2034, 2039, 2064, 2066])(
+    "%i exposes Ash Wednesday repetition without replacing Matthias or Lent Sunday",
+    (year) => {
+      const calendar = new Calendar(dayjs(`${year}-02-24`));
+      const all = new Lectionary(calendar).getAll();
+      const ash = calendar.getAshWednesday();
+      const ranked = calendar.getAll();
+      for (let offset = 0; offset <= 4; offset++) {
+        const date = ash.add(offset, "day").format("YYYY-MM-DD");
+        const feast = ranked[date]?.find((item) => item.isFeast);
+        const title = offset === 4 ? "First Sunday in Lent" :
+          feast ? feast.title.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") : "Ash Wednesday";
+        expect(all[date].morning.communion).toEqual(
+          expect.objectContaining(communionData[title as keyof typeof communionData]),
+        );
+        expect(all[date].evening.communion).toBeUndefined();
+        for (const office of ["morning", "evening"] as const) {
+          expect(all[date][office].first.length).toBeGreaterThan(0);
+          expect(all[date][office].second.length).toBeGreaterThan(0);
+          expect(all[date][office].collects.length).toBeGreaterThan(0);
+        }
+      }
+      if (year === 2034) expect(all["2034-02-24"].primaryObservance).toBe("Saint Matthias, Apostle");
+      if (year === 2066) {
+        expect(all["2066-02-24"].primaryObservance).toBe("Ash Wednesday");
+        expect(all["2066-02-25"].primaryObservance).toBe("Saint Matthias, Apostle");
+      }
     },
   );
 

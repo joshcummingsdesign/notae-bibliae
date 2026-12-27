@@ -61,6 +61,11 @@ export class Communion {
     const firstSundayAfterEpiphany = this.calendar
       .getEpiphanytideSundays()
       .find((item) => item.title === "First Sunday After Epiphany")!;
+    const ashWednesdayDate = this.calendar.getAshWednesday().format("YYYY-MM-DD");
+    const ashWednesday = this.matchReadings(calendarData[ashWednesdayDate] || []).find(
+      (item) => item.title === "Ash Wednesday",
+    );
+    const firstSundayInLent = this.calendar.getAshWednesday().add(4, "day").format("YYYY-MM-DD");
     let currentDay = startDate;
 
     while (currentDay.isSameOrBefore(endDate, "day")) {
@@ -87,6 +92,16 @@ export class Communion {
         !todayReadings.some((item) => !item.isVigil)
       ) {
         todayReadings.unshift({ ...epiphany, date });
+      }
+
+      // Repeat Ash Wednesday on Thursday–Saturday without an existing proper.
+      if (
+        ashWednesday &&
+        date > ashWednesdayDate &&
+        date < firstSundayInLent &&
+        !todayReadings.some((item) => !item.isVigil)
+      ) {
+        todayReadings.unshift({ ...ashWednesday, date });
       }
 
       // Only one communion per day unless the second is a vigil

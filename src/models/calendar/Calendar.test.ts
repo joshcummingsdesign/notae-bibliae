@@ -890,6 +890,33 @@ describe("Calendar", () => {
       });
 
       describe("Principal Feast on Principal Sunday", () => {
+        test.each([
+          [1912, "1912-02-24"],
+          [2034, "2034-02-24"],
+          [2039, "2039-02-24"],
+          [2064, "2064-02-25"],
+          [2066, "2066-02-25"],
+          [2042, "2042-02-24"],
+        ])("%i observes Matthias on %s", (year, expectedDate) => {
+          const calendar = createCalendar(`${year}-02-24`);
+          const all = calendar.getAll();
+          const dates = Object.entries(all).filter(([, items]) =>
+            items.some((item) => item.title.includes("Saint Matthias")),
+          ).map(([date]) => date);
+          expect(dates).toEqual([expectedDate]);
+          const ash = calendar.getAshWednesday();
+          expect(all[ash.format("YYYY-MM-DD")][0].rank).toBe(3);
+          for (let offset = 1; offset <= 3; offset++) {
+            const item = calendar.getAll(false)[ash.add(offset, "day").format("YYYY-MM-DD")].find(
+              (item) => item.title.includes("After Ash Wednesday"),
+            )!;
+            expect(item.rank).toBe(9);
+            expect(item.isNote).toBe(true);
+            expect(item.isLesserObservance).toBeUndefined();
+            expect(item.isGreaterObservance).toBeUndefined();
+          }
+        });
+
         test("Annunciation transferred when falling on Lenten Sunday", () => {
           // 2091: Easter is April 8, so March 25 = 5th Sunday in Lent (Passion Sunday)
           const cal2091 = createCalendar("2091-01-01"); // liturgical year 2091
