@@ -38,6 +38,31 @@ describe("Lectionary", () => {
     });
   });
 
+  test.each([2026, 2027, 2028, 2030, 2160, 2285])(
+    "%i exposes Ascension repetition and Philip and James in the daily lectionary",
+    (year) => {
+      const calendar = new Calendar(dayjs(`${year}-05-01`));
+      const all = new Lectionary(calendar).getAll();
+      const ascension = calendar.getAscensionDay();
+      const feastDate = year === 2160 ? "2160-05-02" : `${year}-05-01`;
+      for (let offset = 0; offset <= 3; offset++) {
+        const date = ascension.add(offset, "day").format("YYYY-MM-DD");
+        const title = offset === 3 ? "Sunday After Ascension Day" :
+          date === feastDate ? "Saints Philip and James, Apostles" : "Ascension Day";
+        expect(all[date].morning.communion).toEqual(
+          expect.objectContaining(communionData[title]),
+        );
+        expect(all[date].evening.communion).toBeUndefined();
+        for (const office of ["morning", "evening"] as const) {
+          expect(all[date][office].first.length).toBeGreaterThan(0);
+          expect(all[date][office].second.length).toBeGreaterThan(0);
+          expect(all[date][office].collects.length).toBeGreaterThan(0);
+        }
+      }
+      expect(all[feastDate].primaryObservance).toBe("Saints Philip and James, Apostles");
+    },
+  );
+
   test.each([
     ["2025-03-07", "Saints Perpetua and Felicity, Martyrs", "Friday After Ash Wednesday"],
     ["2030-03-07", "Saints Perpetua and Felicity, Martyrs", "Thursday After Ash Wednesday"],

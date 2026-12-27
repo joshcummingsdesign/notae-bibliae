@@ -28,6 +28,33 @@ describe("Communion", () => {
   });
 
   describe("getAll", () => {
+    test.each([2026, 2027, 2028, 2030, 2160, 2285])(
+      "%i repeats Ascension until Sunday while preserving Philip and James",
+      (year) => {
+        const instance = createCommunion(`${year}-05-01`);
+        const all = instance.getAll();
+        const ascension = instance.calendar.getAscensionDay();
+        const feastDate = year === 2160 ? "2160-05-02" : `${year}-05-01`;
+        const feastTitle = "Saints Philip and James, Apostles";
+        const feastDates = Object.entries(instance.calendar.getAll()).filter(([, items]) =>
+          items.some((item) => stripMarkdownLinks(item.title) === feastTitle),
+        ).map(([date]) => date);
+        expect(feastDates).toEqual([feastDate]);
+        expect(all[feastDate][0].title).toBe(feastTitle);
+        expect(all[ascension.format("YYYY-MM-DD")][0].title).toBe("Ascension Day");
+        for (let offset = 1; offset <= 2; offset++) {
+          const date = ascension.add(offset, "day").format("YYYY-MM-DD");
+          const title = date === feastDate ? feastTitle : "Ascension Day";
+          expect(all[date]).toEqual([expect.objectContaining({
+            title, ...instance.readings[title],
+          })]);
+          if (title === "Ascension Day") expect(all[date][0].date).toBe(date);
+        }
+        expect(all[ascension.add(3, "day").format("YYYY-MM-DD")][0].title).toBe("Sunday After Ascension Day");
+        expect(all[ascension.add(4, "day").format("YYYY-MM-DD")]).toBeUndefined();
+      },
+    );
+
     test.each([1912, 2026, 2034, 2039, 2042, 2064, 2066])(
       "%i repeats Ash Wednesday until Lent Sunday while retaining feast propers",
       (year) => {
@@ -82,6 +109,9 @@ describe("Communion", () => {
           const ashDate = instance.calendar.getAshWednesday().format("YYYY-MM-DD");
           const lentSunday = instance.calendar.getAshWednesday().add(4, "day").format("YYYY-MM-DD");
           const ash = all[ashDate][0];
+          const ascensionDate = instance.calendar.getAscensionDay().format("YYYY-MM-DD");
+          const ascensionSunday = instance.calendar.getAscensionDay().add(3, "day").format("YYYY-MM-DD");
+          const ascension = all[ascensionDate][0];
           // Independently calculate the next Sunday strictly after Christmas.
           const christmasDay = dayjs(`${year}-12-25`);
           const sunday = christmasDay.add(7 - christmasDay.day(), "day").format("YYYY-MM-DD");
@@ -98,7 +128,8 @@ describe("Communion", () => {
             const eligible = key >= `${year}-12-29` && key <= `${year}-12-31` && key < sunday;
             const expectedDaytime = daytime || (eligible ? { ...christmas, date: key } :
               key > epiphanyDate && key < epiphanySunday ? { ...epiphany, date: key } :
-              key > ashDate && key < lentSunday ? { ...ash, date: key } : undefined);
+              key > ashDate && key < lentSunday ? { ...ash, date: key } :
+              key > ascensionDate && key < ascensionSunday ? { ...ascension, date: key } : undefined);
             expect(all[key] || [], key).toEqual([
               ...(expectedDaytime ? [expectedDaytime] : []),
               ...existing.filter((item) => item.isVigil),

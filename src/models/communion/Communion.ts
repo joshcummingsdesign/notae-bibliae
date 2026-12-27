@@ -66,6 +66,12 @@ export class Communion {
       (item) => item.title === "Ash Wednesday",
     );
     const firstSundayInLent = this.calendar.getAshWednesday().add(4, "day").format("YYYY-MM-DD");
+    const ascensionDay = this.calendar.getAscensionDay();
+    const ascensionDate = ascensionDay.format("YYYY-MM-DD");
+    const ascension = this.matchReadings(calendarData[ascensionDate] || []).find(
+      (item) => item.title === "Ascension Day",
+    );
+    const sundayAfterAscension = ascensionDay.add(3, "day").format("YYYY-MM-DD");
     let currentDay = startDate;
 
     while (currentDay.isSameOrBefore(endDate, "day")) {
@@ -102,6 +108,16 @@ export class Communion {
         !todayReadings.some((item) => !item.isVigil)
       ) {
         todayReadings.unshift({ ...ashWednesday, date });
+      }
+
+      // Feast propers, including transferred Philip and James, take precedence.
+      if (
+        ascension &&
+        date > ascensionDate &&
+        date < sundayAfterAscension &&
+        !todayReadings.some((item) => !item.isVigil)
+      ) {
+        todayReadings.unshift({ ...ascension, date });
       }
 
       // Only one communion per day unless the second is a vigil
