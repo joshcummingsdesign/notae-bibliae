@@ -613,10 +613,6 @@ export const menuItems: MenuNode[] = [
                     title: "The Epiphany",
                     link: "/church/liturgical-year/seasons/epiphanytide/epiphany",
                   },
-                  {
-                    title: "The Purification",
-                    link: "/church/liturgical-year/seasons/epiphanytide/purification",
-                  },
                 ],
               },
               {
@@ -652,10 +648,6 @@ export const menuItems: MenuNode[] = [
                   {
                     title: "Laetare Sunday",
                     link: "/church/liturgical-year/seasons/lent/laetare-sunday",
-                  },
-                  {
-                    title: "The Annunciation",
-                    link: "/church/liturgical-year/seasons/lent/annunciation",
                   },
                   {
                     title: "Passiontide",
@@ -756,42 +748,8 @@ export const menuItems: MenuNode[] = [
                     link: "/church/liturgical-year/seasons/trinitytide/corpus-christi",
                   },
                   {
-                    title: "The Visitation",
-                    link: "/church/liturgical-year/seasons/trinitytide/visitation",
-                  },
-                  {
-                    title: "The Transfiguration of Christ",
-                    link: "/church/liturgical-year/seasons/trinitytide/transfiguration",
-                  },
-                  {
-                    title: "The Holy Name of Jesus",
-                    link: "/church/liturgical-year/seasons/trinitytide/holy-name",
-                  },
-                  {
-                    title: "The Exaltation of the Holy Cross",
-                    link: "/church/liturgical-year/seasons/trinitytide/holy-cross",
-                  },
-                  {
                     title: "Ember Days in Trinitytide",
                     link: "/church/liturgical-year/seasons/trinitytide/ember-days-in-trinitytide",
-                  },
-                  {
-                    title: "Allhallowtide",
-                    link: "/church/liturgical-year/seasons/trinitytide/allhallowtide",
-                    children: [
-                      {
-                        title: "All Hallows' Eve",
-                        link: "/church/liturgical-year/seasons/trinitytide/allhallowtide/all-hallows-eve",
-                      },
-                      {
-                        title: "All Saints' Day",
-                        link: "/church/liturgical-year/seasons/trinitytide/allhallowtide/all-saints-day",
-                      },
-                      {
-                        title: "All Souls' Day",
-                        link: "/church/liturgical-year/seasons/trinitytide/allhallowtide/all-souls-day",
-                      },
-                    ],
                   },
                 ],
               },
@@ -808,6 +766,14 @@ export const menuItems: MenuNode[] = [
                 link: "/church/liturgical-year/saints/saint-agnes",
               },
               {
+                title: "All Saints' Day",
+                link: "/church/liturgical-year/saints/all-saints-day",
+              },
+              {
+                title: "All Souls' Day",
+                link: "/church/liturgical-year/saints/all-souls-day",
+              },
+              {
                 title: "Saint Ambrose",
                 link: "/church/liturgical-year/saints/saint-ambrose",
               },
@@ -818,6 +784,10 @@ export const menuItems: MenuNode[] = [
               {
                 title: "Saint Anne",
                 link: "/church/liturgical-year/saints/saint-anne",
+              },
+              {
+                title: "The Annunciation of the Blessed Virgin Mary",
+                link: "/church/liturgical-year/saints/annunciation",
               },
               {
                 title: "Saint Anselm",
@@ -912,6 +882,10 @@ export const menuItems: MenuNode[] = [
                 link: "/church/liturgical-year/saints/saint-elizabeth-of-hungary",
               },
               {
+                title: "The Exaltation of the Holy Cross",
+                link: "/church/liturgical-year/saints/holy-cross",
+              },
+              {
                 title: "Saint Francis of Assisi",
                 link: "/church/liturgical-year/saints/saint-francis-of-assisi",
               },
@@ -926,6 +900,10 @@ export const menuItems: MenuNode[] = [
               {
                 title: "Saint Hilary",
                 link: "/church/liturgical-year/saints/saint-hilary",
+              },
+              {
+                title: "The Holy Name of Jesus",
+                link: "/church/liturgical-year/saints/holy-name",
               },
               {
                 title: "Saint Ignatius",
@@ -1024,6 +1002,10 @@ export const menuItems: MenuNode[] = [
                 link: "/church/liturgical-year/saints/saint-polycarp",
               },
               {
+                title: "The Purification of the Blessed Virgin Mary",
+                link: "/church/liturgical-year/saints/purification",
+              },
+              {
                 title: "Saint Scholastica",
                 link: "/church/liturgical-year/saints/saint-scholastica",
               },
@@ -1044,8 +1026,16 @@ export const menuItems: MenuNode[] = [
                 link: "/church/liturgical-year/saints/saint-thomas-of-canterbury",
               },
               {
+                title: "The Transfiguration of Christ",
+                link: "/church/liturgical-year/saints/transfiguration",
+              },
+              {
                 title: "Saint Vincent",
                 link: "/church/liturgical-year/saints/saint-vincent",
+              },
+              {
+                title: "The Visitation of the Blessed Virgin Mary",
+                link: "/church/liturgical-year/saints/visitation",
               },
             ],
           },

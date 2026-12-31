@@ -597,7 +597,7 @@ export class Calendar {
       {
         date: annunciation.format("YYYY-MM-DD"),
         title:
-          "[The Annunciation of the Blessed Virgin Mary](/church/liturgical-year/seasons/lent/annunciation)",
+          "[The Annunciation of the Blessed Virgin Mary](/church/liturgical-year/saints/annunciation)",
         rank: 2,
         isFeast: true,
         isPrincipalFeast: true,

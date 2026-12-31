@@ -135,11 +135,11 @@ export const Search: React.FC<Props> = ({
     },
     {
       title: "Candlemas",
-      link: "/church/liturgical-year/seasons/epiphanytide/purification",
+      link: "/church/liturgical-year/saints/purification",
     },
     {
       title: "The Presentation of Jesus",
-      link: "/church/liturgical-year/seasons/epiphanytide/purification",
+      link: "/church/liturgical-year/saints/purification",
     },
     {
       title: "Michaelmas",

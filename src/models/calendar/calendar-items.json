@@ -189,7 +189,7 @@
   },
   {
     "date": "02-02",
-    "title": "[The Purification of the Blessed Virgin Mary](/church/liturgical-year/seasons/epiphanytide/purification)",
+    "title": "[The Purification of the Blessed Virgin Mary](/church/liturgical-year/saints/purification)",
     "rank": 4,
     "isFeast": true
   },
@@ -327,7 +327,7 @@
   },
   {
     "date": "07-02",
-    "title": "[The Visitation of the Blessed Virgin Mary](/church/liturgical-year/seasons/trinitytide/visitation)",
+    "title": "[The Visitation of the Blessed Virgin Mary](/church/liturgical-year/saints/visitation)",
     "rank": 4,
     "isFeast": true,
     "isSaint": true
@@ -365,13 +365,13 @@
   },
   {
     "date": "08-06",
-    "title": "[The Transfiguration of Christ](/church/liturgical-year/seasons/trinitytide/transfiguration)",
+    "title": "[The Transfiguration of Christ](/church/liturgical-year/saints/transfiguration)",
     "rank": 4,
     "isFeast": true
   },
   {
     "date": "08-07",
-    "title": "[The Holy Name of Jesus](/church/liturgical-year/seasons/trinitytide/holy-name)",
+    "title": "[The Holy Name of Jesus](/church/liturgical-year/saints/holy-name)",
     "rank": 4,
     "isFeast": true
   },
@@ -428,7 +428,7 @@
   },
   {
     "date": "09-14",
-    "title": "[The Exaltation of the Holy Cross](/church/liturgical-year/seasons/trinitytide/holy-cross)",
+    "title": "[The Exaltation of the Holy Cross](/church/liturgical-year/saints/holy-cross)",
     "rank": 4,
     "isFeast": true
   },
@@ -486,13 +486,13 @@
   },
   {
     "date": "10-31",
-    "title": "[All Hallows' Eve](/church/liturgical-year/seasons/trinitytide/allhallowtide/all-hallows-eve)",
+    "title": "All Hallows' Eve",
     "rank": 8,
     "isVigil": true
   },
   {
     "date": "11-01",
-    "title": "[All Saints' Day](/church/liturgical-year/seasons/trinitytide/allhallowtide/all-saints-day)",
+    "title": "[All Saints' Day](/church/liturgical-year/saints/all-saints-day)",
     "rank": 2,
     "isFeast": true,
     "isPrincipalFeast": true,
@@ -500,7 +500,7 @@
   },
   {
     "date": "11-02",
-    "title": "[All Souls' Day](/church/liturgical-year/seasons/trinitytide/allhallowtide/all-souls-day)",
+    "title": "[All Souls' Day](/church/liturgical-year/saints/all-souls-day)",
     "rank": 3,
     "isGreaterObservance": true
   },
